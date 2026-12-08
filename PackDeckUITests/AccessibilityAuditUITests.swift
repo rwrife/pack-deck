@@ -121,15 +121,21 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.buttons["trip.add"].tap()
         let name = app.textFields["trip.name"]
         XCTAssertTrue(name.waitForExistence(timeout: 10))
+        let cancel = app.buttons["trip.cancel"]
+        let create = app.buttons["trip.create"]
+        XCTAssertTrue(cancel.isHittable, "Cancel action must remain visible at AX5")
+        XCTAssertTrue(create.exists, "Create action must remain visible at AX5")
+        XCTAssertFalse(create.isEnabled, "Create must remain disabled until trip requirements are met")
         name.tap()
         name.typeText("Focused trip\n")
         XCTAssertEqual(name.value as? String, "Focused trip")
         let keyboardDeadline = Date().addingTimeInterval(5)
         while app.keyboards.count > 0, Date() < keyboardDeadline { usleep(100_000) }
         XCTAssertEqual(app.keyboards.count, 0, "Return did not release keyboard focus")
+        XCTAssertFalse(create.isEnabled, "Create must remain disabled until a kit or item is selected")
         evidence("AX5-trip-builder")
         accumulatedFindings += try audit("trip-builder")
-        app.buttons["Cancel"].tap()
+        cancel.tap()
 
         let trip = app.descendants(matching: .any)
             .matching(identifier: "trip.row.Long weekend mountain trip").firstMatch

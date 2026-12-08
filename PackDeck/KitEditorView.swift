@@ -53,6 +53,7 @@ struct KitEditorView: View {
 
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @FocusState private var focusedField: EditorFocus?
 
     private let original: KitTemplate?
@@ -94,6 +95,21 @@ struct KitEditorView: View {
             }
 
             Section {
+                let actionLayout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(spacing: 8))
+                    : AnyLayout(HStackLayout(spacing: 8))
+                actionLayout {
+                    Button("Add Item", action: addItem)
+                        .buttonStyle(.bordered)
+                        .tint(.primary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .accessibilityIdentifier("kit.item.add")
+                    EditButton()
+                        .buttonStyle(.bordered)
+                        .tint(.primary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .accessibilityIdentifier("kit.edit")
+                }
                 ForEach($items) { $item in
                     ItemRow(item: $item, focusedField: $focusedField)
                 }
@@ -107,53 +123,33 @@ struct KitEditorView: View {
                 }
             }
         }
+        .tint(.primary)
         .navigationTitle(isNew ? "New Kit" : "Edit Kit")
         .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            let actionLayout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: 8))
+                : AnyLayout(HStackLayout(spacing: 8))
+            actionLayout {
+                Button("Cancel") { dismiss() }
+                    .buttonStyle(.bordered)
+                    .tint(.primary)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .accessibilityIdentifier("kit.cancel")
+                Button("Save", action: save)
+                    .buttonStyle(AccessibleActionButtonStyle())
+                    .disabled(!canSave)
+                    .accessibilityIdentifier("kit.save")
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            .background(.bar)
+        }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
                 Button("Done") { focusedField = nil }
                     .accessibilityIdentifier("kit.keyboard.done")
-            }
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") {
-                    dismiss()
-                }
-                // Enlarge the hosted bar-button layout box so its AX/hit
-                // frame measures ≥44pt (issue #4: every interactive control
-                // ≥44x44). contentShape makes the whole box tappable.
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
-                .accessibilityIdentifier("kit.cancel")
-            }
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
-                    save()
-                }
-                .disabled(!canSave)
-                .tint(.primary) // AX5 audit: system accent text may lack contrast against toolbar.
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
-                .accessibilityIdentifier("kit.save")
-            }
-            ToolbarItem(placement: .bottomBar) {
-                HStack {
-                    Button {
-                        addItem()
-                    } label: {
-                        Text("Add Item")
-                    }
-                    .tint(.primary) // Preserve text contrast in bottom toolbar at AX5.
-                    // Text-only label avoids icon competing for width at AX5.
-                    // Same 44pt hit-target treatment as the bar buttons above
-                    // (issue #4): the plain bottom-bar glyph measured 33x36.
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
-                    .accessibilityIdentifier("kit.item.add")
-                    Spacer()
-                    EditButton()
-                        .accessibilityIdentifier("kit.edit")
-                }
             }
             if !isNew {
                 ToolbarItem(placement: .primaryAction) {

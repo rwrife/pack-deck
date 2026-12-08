@@ -50,6 +50,12 @@ struct TripBuilderView: View {
     @State private var adHocName = ""
     @State private var adHocItems: [AdHocItem] = []
 
+    private var actionLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+    }
+
     var body: some View {
         Form {
             Section("Trip") {
@@ -106,10 +112,15 @@ struct TripBuilderView: View {
                 .onDelete { adHocItems.remove(atOffsets: $0) }
             }
         }
+        .tint(.primary)
         .navigationTitle("New Trip")
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-            ToolbarItem(placement: .confirmationAction) {
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            actionLayout {
+                Button("Cancel") { dismiss() }
+                    .buttonStyle(.bordered)
+                    .tint(.primary)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .accessibilityIdentifier("trip.cancel")
                 Button("Create") {
                     let selected = store.kits.filter { kitIDs.contains($0.id) }
                     if store.createTrip(name: name, nights: nights, laundry: laundry,
@@ -118,10 +129,14 @@ struct TripBuilderView: View {
                         dismiss()
                     }
                 }
+                .buttonStyle(AccessibleActionButtonStyle())
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
                           (kitIDs.isEmpty && adHocItems.isEmpty))
                 .accessibilityIdentifier("trip.create")
             }
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            .background(.bar)
         }
         .alert("Could not create trip", isPresented: Binding(
             get: { store.lastError != nil },
@@ -199,6 +214,7 @@ struct PackWorkspaceView: View {
             }
         }
         .navigationTitle(trip.name)
+        .tint(.primary)
         .onAppear { store.reload() }
         .alert("Something went wrong", isPresented: Binding(
             get: { store.lastError != nil },

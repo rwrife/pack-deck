@@ -22,6 +22,7 @@ struct KitLibraryView: View {
             }
         }
         .navigationTitle("Kits")
+        .tint(.primary)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {

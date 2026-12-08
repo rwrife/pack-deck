@@ -237,6 +237,18 @@ jobs:
           set -e
           exit "$TEST_EXIT"
 
+      - name: Export XCUITest attachments
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d UITestResults.xcresult ]; then
+            xcrun xcresulttool export attachments \
+              --path UITestResults.xcresult \
+              --output-path UITestEvidence
+          else
+            echo "UITestResults.xcresult was not produced; no attachments to export."
+          fi
+
       - name: Upload UI test results (always)
         if: always()
         uses: actions/upload-artifact@v4
@@ -244,6 +256,7 @@ jobs:
           name: uitest-results-${{ github.run_attempt }}
           path: |
             UITestResults.xcresult
+            UITestEvidence
             ui-tests.log
           if-no-files-found: ignore
           retention-days: 7

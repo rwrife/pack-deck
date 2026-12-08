@@ -73,6 +73,7 @@ struct DataTransferView: View {
             }
         }
         .navigationTitle("Data Transfer")
+        .tint(.primary)
         .fileExporter(
             isPresented: $exporting,
             document: backup,

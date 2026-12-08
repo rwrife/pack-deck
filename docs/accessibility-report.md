@@ -1,5 +1,11 @@
 # Accessibility audit — M7 (#7)
 
+## Current remediation status (2026-12-08)
+
+The saved result artifact for run [42217897595](https://github.com/rwrife/pack-deck/actions/runs/42217897595) has expired and is no longer downloadable. Its retained log identifies toolbar Dynamic Type failures and disabled `trip.create` contrast; the latest screen-tagged report also records unresolved contrast/clipping nodes. PR #15 now moves editor and trip-builder actions out of system toolbars into in-content action bars, stacking them at accessibility text sizes. A semantic-color button style keeps the disabled Create action readable without changing its disabled state, and primary tint is applied to affected screens. The CI job now exports XCUITest attachments alongside the result bundle so any remaining findings can be localized from a fresh run.
+
+These remediations are **pending exact-head Apple CI verification**. No audit finding is waived. Manual VoiceOver, external-keyboard, and Reduce Motion walkthroughs remain unperformed and must not be inferred from simulator tests.
+
 ## Scope and evidence boundary
 
 Kit library/editor, trip list/builder, packing workspace, and data transfer.
@@ -238,8 +244,9 @@ VoiceOver behavior still need device/manual review.
 
 Run the existing `PackDeck` scheme's `PackDeckUITests` target on the pinned
 Apple environment. The CI workflow uploads `ui-tests.log` and
-`UITestResults.xcresult`; `AccessibilityAuditUITests` adds the AX5 screenshots
-and tree attachments. Normal launches contain neither fixtures nor the probe.
+`UITestResults.xcresult`, and exports attachments to `UITestEvidence/`;
+`AccessibilityAuditUITests` adds the AX5 screenshots and tree attachments.
+Normal launches contain neither fixtures nor the probe.
 Fixture creation is launch-flag-gated, uses the real store/planner, and does not
 replace existing data.
 

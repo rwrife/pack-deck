@@ -230,7 +230,7 @@ final class KitLibraryUITests: XCTestCase {
 
     /// Fills the kit editor sheet: name, one item, optional quantity
     /// increments on the stepper, and an optional category. Dismisses the
-    /// keyboard after each text field so bottom-bar controls stay hittable.
+    /// keyboard after each text field so in-content actions stay hittable.
     private func fillEditor(
         name: String,
         itemName: String,
