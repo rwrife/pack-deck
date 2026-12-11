@@ -1,10 +1,12 @@
 # Accessibility audit — M7 (#7)
 
-## Current remediation status (2026-12-08)
+## Current remediation status (2026-12-11)
 
 The saved result artifact for run [42217897595](https://github.com/rwrife/pack-deck/actions/runs/42217897595) has expired and is no longer downloadable. Its retained log identifies toolbar Dynamic Type failures and disabled `trip.create` contrast; the latest screen-tagged report also records unresolved contrast/clipping nodes. PR #15 now moves editor and trip-builder actions out of system toolbars into in-content action bars, stacking them at accessibility text sizes. A semantic-color button style keeps the disabled Create action readable without changing its disabled state, and primary tint is applied to affected screens. The CI job now exports XCUITest attachments alongside the result bundle so any remaining findings can be localized from a fresh run.
 
 These remediations are **pending exact-head Apple CI verification**. No audit finding is waived. Manual VoiceOver, external-keyboard, and Reduce Motion walkthroughs remain unperformed and must not be inferred from simulator tests.
+
+The latest run, [48130747845 attempt 2](https://github.com/rwrife/pack-deck/actions/runs/48130747845), passed Linux package tests but its iOS job was cancelled before starting any steps. GitHub annotated the cancellation: `The job was not acquired by Runner of type hosted even after multiple attempts` and noted capacity constraints for macOS arm64 runners. This is runner availability, not a build or UI-test result; the native changes remain unverified.
 
 ## Scope and evidence boundary
 
@@ -17,7 +19,7 @@ attachments in `UITestResults.xcresult`, then calls Apple's
 test at its final assertion; the handler defers failure only to reach later
 screens. Findings with an unresolved element also remain failures.
 
-**Status: native audit failed; fixes remain unverified.** Run
+**Historical status:** native audits failed on the earlier heads below; the current fixes remain unverified. Run
 [37784207877](https://github.com/rwrife/pack-deck/actions/runs/37784207877)
 built successfully on the exact pin and verified the app's iPhone family and
 bundle ID. It executed 11 UI tests: 9 passed, 2 new audit tests failed:
