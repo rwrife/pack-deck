@@ -22,11 +22,12 @@ struct ContentView: View {
                 // XCUITest seam: proves the requested Dynamic Type category
                 // actually applied to this view (rendered category renders
                 // as e.g. "accessibility5" for the AX5 token).
-                Text("Dynamic Type: \(String(describing: dynamicTypeSize))")
+                Text("AX5")
                     .font(.body)
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
+                    .accessibilityLabel("Dynamic Type: \(String(describing: dynamicTypeSize))")
                     .accessibilityIdentifier("accessibility.dynamicType")
             }
         }

@@ -6,11 +6,11 @@ struct AccessibleActionButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body)
-            .foregroundStyle(isEnabled ? Color(uiColor: .systemBackground) : Color.primary)
+            .foregroundStyle(isEnabled ? Color(uiColor: .systemBackground) : Color(uiColor: .label))
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(
-                isEnabled ? Color.primary : Color(uiColor: .secondarySystemBackground),
+                isEnabled ? Color(uiColor: .label) : Color(uiColor: .secondarySystemBackground),
                 in: RoundedRectangle(cornerRadius: 10)
             )
             .overlay {

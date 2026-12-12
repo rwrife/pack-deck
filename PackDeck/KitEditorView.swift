@@ -99,14 +99,16 @@ struct KitEditorView: View {
                     ? AnyLayout(VStackLayout(spacing: 8))
                     : AnyLayout(HStackLayout(spacing: 8))
                 actionLayout {
-                    Button("Add Item", action: addItem)
+                    Button(action: addItem) {
+                        Text("Add Item").frame(maxWidth: .infinity, minHeight: 44)
+                    }
                         .buttonStyle(.bordered)
                         .tint(.primary)
-                        .frame(maxWidth: .infinity, minHeight: 44)
                         .accessibilityIdentifier("kit.item.add")
                     EditButton()
                         .buttonStyle(.bordered)
                         .tint(.primary)
+                        .controlSize(.large)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .accessibilityIdentifier("kit.edit")
                 }
@@ -131,10 +133,11 @@ struct KitEditorView: View {
                 ? AnyLayout(VStackLayout(spacing: 8))
                 : AnyLayout(HStackLayout(spacing: 8))
             actionLayout {
-                Button("Cancel") { dismiss() }
+                Button { dismiss() } label: {
+                    Text("Cancel").frame(maxWidth: .infinity, minHeight: 44)
+                }
                     .buttonStyle(.bordered)
                     .tint(.primary)
-                    .frame(maxWidth: .infinity, minHeight: 44)
                     .accessibilityIdentifier("kit.cancel")
                 Button("Save", action: save)
                     .buttonStyle(AccessibleActionButtonStyle())

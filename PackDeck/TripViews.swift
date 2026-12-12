@@ -80,12 +80,14 @@ struct TripBuilderView: View {
             }
             Section("Kits") {
                 ForEach(store.kits) { kit in
-                    Toggle(kit.name, isOn: Binding(
+                    Toggle(isOn: Binding(
                         get: { kitIDs.contains(kit.id) },
                         set: { enabled in
                             if enabled { kitIDs.insert(kit.id) } else { kitIDs.remove(kit.id) }
                         }
-                    ))
+                    )) {
+                        Text(kit.name).foregroundStyle(Color(uiColor: .label))
+                    }
                     .accessibilityIdentifier("trip.kit.\(kit.name)")
                 }
             }
@@ -116,10 +118,11 @@ struct TripBuilderView: View {
         .navigationTitle("New Trip")
         .safeAreaInset(edge: .bottom, spacing: 0) {
             actionLayout {
-                Button("Cancel") { dismiss() }
+                Button { dismiss() } label: {
+                    Text("Cancel").frame(maxWidth: .infinity, minHeight: 44)
+                }
                     .buttonStyle(.bordered)
                     .tint(.primary)
-                    .frame(maxWidth: .infinity, minHeight: 44)
                     .accessibilityIdentifier("trip.cancel")
                 Button("Create") {
                     let selected = store.kits.filter { kitIDs.contains($0.id) }
@@ -194,10 +197,12 @@ struct PackWorkspaceView: View {
                         Text("Reason: \(item.recommendation.reasonString.replacingOccurrences(of: "_", with: " "))")
                             .font(.caption).foregroundStyle(.primary) // AX5 audit contrast: secondary caption text.
                         HStack {
-                            Menu("Set status") {
+                            Menu {
                                 ForEach([ItemStatus.packed, .missing, .omitted], id: \.self) { status in
                                     Button(status.rawValue.capitalized) { store.setStatus(status, for: item) }
                                 }
+                            } label: {
+                                Text("Set status").foregroundStyle(Color(uiColor: .label))
                             }
                             .accessibilityIdentifier("workspace.setStatus.\(item.name)")
                             if store.status(for: item) != .planned {
