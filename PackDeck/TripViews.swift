@@ -18,7 +18,7 @@ struct TripListView: View {
                         Text(trip.name).font(.headline)
                         if let summary = store.summary(for: trip) {
                             Text("\(summary.packed) of \(summary.totalItems) packed")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.primary) // AX5 audit contrast: secondary list meta text.
                         }
                     }
                 }
@@ -40,6 +40,8 @@ struct TripListView: View {
 struct TripBuilderView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @FocusState private var focusedField: String?
     @State private var name = ""
     @State private var nights = 1
     @State private var laundry: LaundryAccess = .unknown
@@ -48,11 +50,20 @@ struct TripBuilderView: View {
     @State private var adHocName = ""
     @State private var adHocItems: [AdHocItem] = []
 
+    private var actionLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+    }
+
     var body: some View {
         Form {
             Section("Trip") {
                 TextField("Trip name", text: $name)
+                    .focused($focusedField, equals: "name")
+                    .onSubmit { focusedField = nil }
                     .accessibilityIdentifier("trip.name")
+                    .accessibilityLabel("Trip name")
                 Stepper("Nights: \(nights)", value: $nights, in: 1...365)
                     .accessibilityIdentifier("trip.nights")
                 Picker("Laundry", selection: $laundry) {
@@ -60,24 +71,36 @@ struct TripBuilderView: View {
                     Text("Available").tag(LaundryAccess.available)
                     Text("Unavailable").tag(LaundryAccess.unavailable)
                 }
-                TextField("Activity tags (comma separated)", text: $tags)
+                TextField("Tags", text: $tags)
+                    .focused($focusedField, equals: "tags")
+                    .onSubmit { focusedField = nil }
                     .accessibilityIdentifier("trip.tags")
+                    .accessibilityLabel("Activity tags, comma separated")
+                    .accessibilityHint("Separate tags with commas")
             }
             Section("Kits") {
                 ForEach(store.kits) { kit in
-                    Toggle(kit.name, isOn: Binding(
+                    Toggle(isOn: Binding(
                         get: { kitIDs.contains(kit.id) },
                         set: { enabled in
                             if enabled { kitIDs.insert(kit.id) } else { kitIDs.remove(kit.id) }
                         }
-                    ))
+                    )) {
+                        Text(kit.name).foregroundStyle(Color(uiColor: .label))
+                    }
                     .accessibilityIdentifier("trip.kit.\(kit.name)")
                 }
             }
             Section("Ad-hoc items") {
-                HStack {
+                let layout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                    : AnyLayout(HStackLayout())
+                layout {
                     TextField("Item name", text: $adHocName)
+                        .focused($focusedField, equals: "adhoc")
+                        .onSubmit { focusedField = nil }
                         .accessibilityIdentifier("trip.adhoc.name")
+                        .accessibilityLabel("Ad-hoc item name")
                     Button("Add") {
                         adHocItems.append(AdHocItem(name: adHocName.trimmingCharacters(in: .whitespacesAndNewlines)))
                         adHocName = ""
@@ -91,10 +114,16 @@ struct TripBuilderView: View {
                 .onDelete { adHocItems.remove(atOffsets: $0) }
             }
         }
+        .tint(.primary)
         .navigationTitle("New Trip")
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-            ToolbarItem(placement: .confirmationAction) {
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            actionLayout {
+                Button { dismiss() } label: {
+                    Text("Cancel").frame(maxWidth: .infinity, minHeight: 44)
+                }
+                    .buttonStyle(.bordered)
+                    .tint(.primary)
+                    .accessibilityIdentifier("trip.cancel")
                 Button("Create") {
                     let selected = store.kits.filter { kitIDs.contains($0.id) }
                     if store.createTrip(name: name, nights: nights, laundry: laundry,
@@ -103,10 +132,14 @@ struct TripBuilderView: View {
                         dismiss()
                     }
                 }
+                .buttonStyle(AccessibleActionButtonStyle())
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
                           (kitIDs.isEmpty && adHocItems.isEmpty))
                 .accessibilityIdentifier("trip.create")
             }
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            .background(.bar)
         }
         .alert("Could not create trip", isPresented: Binding(
             get: { store.lastError != nil },
@@ -155,19 +188,21 @@ struct PackWorkspaceView: View {
                 }
                 .accessibilityIdentifier("workspace.kitFilter")
             }
-            Section("Packing list") {
+            Section {
                 ForEach(items) { item in
                     VStack(alignment: .leading, spacing: 6) {
                         Text(item.name).font(.headline)
                         Text("\(store.status(for: item).rawValue.capitalized) · \(item.recommendation.quantity) recommended")
                             .accessibilityIdentifier("workspace.status.\(item.name)")
                         Text("Reason: \(item.recommendation.reasonString.replacingOccurrences(of: "_", with: " "))")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(.primary) // AX5 audit contrast: secondary caption text.
                         HStack {
-                            Menu("Set status") {
+                            Menu {
                                 ForEach([ItemStatus.packed, .missing, .omitted], id: \.self) { status in
                                     Button(status.rawValue.capitalized) { store.setStatus(status, for: item) }
                                 }
+                            } label: {
+                                Text("Set status").foregroundStyle(Color(uiColor: .label))
                             }
                             .accessibilityIdentifier("workspace.setStatus.\(item.name)")
                             if store.status(for: item) != .planned {
@@ -179,9 +214,12 @@ struct PackWorkspaceView: View {
                     }
                     .padding(.vertical, 4)
                 }
+            } header: {
+                Text("Packing list").foregroundStyle(.primary) // AX5 header contrast.
             }
         }
         .navigationTitle(trip.name)
+        .tint(.primary)
         .onAppear { store.reload() }
         .alert("Something went wrong", isPresented: Binding(
             get: { store.lastError != nil },
